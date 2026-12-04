@@ -1,161 +1,102 @@
-# 🚀 AI Exam Prep Agent
+<div align="center">
 
-> **An intelligent multi-agent exam preparation platform that transforms scattered study material into a personalized, data-driven revision strategy.**
+# Exam Prep Agent
 
-Instead of blindly studying every chapter, students receive **AI-generated topic rankings, predicted exam questions, optimized study plans, revision roadmaps, and exam-winning insights** in seconds.
+**Know what to study before you start studying.**
 
----
+A multi-agent AI system for Mumbai University students. Enter a subject and how long you have until the exam, and four research agents combine past papers, the syllabus, the web and student discussions into a ranked, time-boxed study plan.
 
-## 🌟 Why I Built This
+[**Live demo →**](https://exam-prep-agent.vercel.app)
 
-Most students waste valuable time deciding **what to study** instead of actually studying.
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![n8n](https://img.shields.io/badge/n8n-multi--agent-EA4B71?style=flat-square&logo=n8n&logoColor=white)
+![Groq](https://img.shields.io/badge/Groq-Llama_3.3_70B-F55036?style=flat-square)
 
-This project solves that problem by combining multiple AI agents that independently analyze:
+<img src="docs/screenshots/home.png" alt="Exam Prep Agent input screen" width="900" />
 
-* 📚 Syllabus weightage
-* 📝 Previous Year Questions (PYQs)
-* 🌐 Web research
-* 👥 Student discussions and trends
-
-The results are fused into a single intelligent report that helps students focus on the topics most likely to maximize their exam score.
-
----
-
-## ✨ Key Features
-
-* 🤖 Multi-agent AI architecture
-* 📊 Smart topic prioritization based on evidence
-* 🎯 Predicted theory and numerical questions
-* 📚 Personalized revision strategy
-* ⏳ Time-based study plans (24 hours, 3 days, etc.)
-* 🧠 Answer-writing guidance and examiner tips
-* ⚠️ "Do Not Skip" and "Safe to Skip" recommendations
-* 📈 Marks optimization strategy for different target scores
-* 📱 Responsive modern UI with a clean learning experience
-* ⚡ Real-time integration with an n8n automation workflow
+</div>
 
 ---
 
-## 🏗️ System Architecture
+## The problem
+
+Before an exam, students spend hours deciding *what* to study: scanning old papers, guessing which units carry the marks and asking seniors what came last year. That research is repetitive and it's the same for every student taking the same paper, so it can be automated.
+
+## What you get
+
+For a subject such as *Operating Systems*, the agent returns:
+
+- Topics ranked by how likely they are to appear, with the evidence behind each ranking
+- Predicted theory and numerical questions
+- A study plan that fits your time left (8 hours, 1 day, 2 days, 3 days or 1 week)
+- "Do not skip" and "safe to skip" lists
+- Answer-writing guidance and a strategy for your target score
+
+## How it works
 
 ```text
-                User Input
-                     │
-                     ▼
-          ┌────────────────────┐
-          │   Next.js Frontend │
-          └────────────────────┘
-                     │
-                     ▼
-            n8n Multi-Agent Engine
-                     │
- ┌─────────────┬──────────────┬──────────────┬─────────────┐
- │             │              │              │             │
- ▼             ▼              ▼              ▼             ▼
-Syllabus     PYQ          Web Research   Student Data   AI Ranking
- Agent       Agent           Agent          Agent         Engine
- │             │              │              │             │
- └─────────────┴──────────────┴──────────────┴─────────────┘
-                     │
-                     ▼
-           Supervisor Intelligence
-                     │
-                     ▼
-      Comprehensive Exam Preparation Report
+              Subject + time left
+                      │
+                      ▼
+               Next.js frontend
+                      │  webhook
+                      ▼
+             n8n multi-agent engine
+                      │
+   ┌──────────────┬───┴──────────┬──────────────┐
+   ▼              ▼              ▼              ▼
+ Past papers   Syllabus      Web research   Student
+ agent         agent         agent          discussions agent
+   │              │              │              │
+   └──────────────┴──────┬───────┴──────────────┘
+                         ▼
+          Evidence fusion and topic ranking
+                         │
+                         ▼
+          Supervisor agent → final report
 ```
 
----
+1. A **query classifier** checks the subject and time window.
+2. Four **research agents** run in parallel, each gathering one kind of evidence.
+3. An **evidence fusion** step scores every topic with weighted confidence: past papers 40%, syllabus 30%, web 20%, student discussions 10%.
+4. A **supervisor agent** reviews the ranking and writes the final report.
 
-## 🛠️ Tech Stack
+## Tech stack
 
-### Frontend
+| Layer | Tools |
+|---|---|
+| Frontend | Next.js 16, React 19, TypeScript |
+| Orchestration | n8n workflow, called through a webhook |
+| Models | Llama 3.3 70B on Groq, Google Gemini |
+| Hosting | Vercel |
 
-* ⚛️ Next.js 15
-* ⚛️ React 19
-* 🟦 TypeScript
-
-### AI & Automation
-
-* 🔄 n8n Multi-Agent Workflow
-* 🦙 Groq / Llama Models
-* 💎 Google Gemini
-
-### Deployment
-
-* ▲ Vercel
-
----
-
-## 📋 AI Workflow
-
-The backend coordinates multiple specialized agents:
-
-1. Query Classifier
-2. PYQ Intelligence Agent
-3. Web Research Agent
-4. Student Discussion Agent
-5. Syllabus Intelligence Agent
-6. Evidence Collection Layer
-7. Topic Ranking Engine
-8. Supervisor Intelligence Agent
-9. Final Report Generator
-
-Each agent contributes unique signals before the Supervisor produces the final recommendations.
-
----
-
-## 🚀 Local Setup
+## Run locally
 
 ```bash
+git clone https://github.com/Yajat-Sharma/exam-prep-agent.git
+cd exam-prep-agent
 npm install
-
-# Create your environment file
-cp .env.local.example .env.local
-
-# Add your webhook URL
-NEXT_PUBLIC_N8N_WEBHOOK_URL=<your-n8n-webhook>
-
-# Start development server
+cp .env.local.example .env.local   # then set your n8n webhook URL
 npm run dev
 ```
 
----
+| Variable | Description |
+|---|---|
+| `NEXT_PUBLIC_N8N_WEBHOOK_URL` | Webhook URL of the n8n workflow that runs the agents |
 
-## 🔐 Environment Variables
+The frontend needs a running n8n instance with the agent workflow. Without it, the form loads but cannot generate a plan.
 
-| Variable                      | Description                             |
-| ----------------------------- | --------------------------------------- |
-| `NEXT_PUBLIC_N8N_WEBHOOK_URL` | Public n8n webhook used by the frontend |
+## Roadmap
 
----
-
-## 🎯 Sample Output
-
-For a subject like **Operating Systems**, the platform can generate:
-
-* ✅ Ranked high-priority topics
-* ✅ Predicted long-answer questions
-* ✅ Revision timelines
-* ✅ Marks optimization strategies
-* ✅ Answer-writing guidance
-* ✅ High-risk and low-priority areas
-* ✅ Best units to master for maximum returns
+- Export the study plan as a PDF
+- Viva preparation mode
+- Adaptive quizzes and mock tests
+- Support for more universities and curricula
 
 ---
 
-## 💡 Future Roadmap
-
-* 📄 PDF export for revision reports
-* 🎙️ AI-powered viva preparation
-* 📊 Analytics dashboard
-* 🧩 Adaptive quizzes and mock tests
-* 🏆 Personalized performance tracking
-* 🌍 Support for additional universities and curricula
-
----
-
-## 👨‍💻 Author
-
-Built with a focus on solving a real student problem by combining modern frontend engineering, workflow automation, and multi-agent AI reasoning into a practical educational tool.
-
-⭐ If you found this project interesting, consider giving it a star!
+<div align="center">
+Built by <a href="https://github.com/Yajat-Sharma">Yajat Sharma</a>
+</div>
